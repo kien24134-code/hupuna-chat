@@ -5,7 +5,6 @@ import { connectToDatabase } from './connectToDatabase';
 export async function addCollectionWithHeaders(collectionName: string, headers: string[]) {
   const { db } = await connectToDatabase();
 
-  // Collection meta dùng để lưu thông tin cấu trúc
   const metaCollection = db.collection('__collections_meta__');
 
   // 1. Kiểm tra collection meta xem collection đã tồn tại chưa

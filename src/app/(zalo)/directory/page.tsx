@@ -47,7 +47,6 @@ export default function DirectoryPage() {
   } = useHomePage({ onlyPersonal: true });
 
   const socketRef = useRef<ReturnType<typeof io> | null>(null);
-  // Overlay gọi đến được xử lý ở layout.tsx (toàn cục)
 
   useEffect(() => {
     const run = async () => {

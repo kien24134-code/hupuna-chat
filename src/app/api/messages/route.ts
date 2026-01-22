@@ -16,6 +16,7 @@ import { GroupConversation, GroupMemberSchema, MemberInfo } from '@/types/Group'
 import { Filter, ObjectId } from 'mongodb';
 import { getSocketInstance } from '@/lib/socketInstance';
 import { normalizeNoAccent } from '@/utils/utils';
+import { requireAuth } from '@/lib/requireAuth';
 
 type MongoFilters = Record<string, unknown>;
 type MemberInput = string | GroupMemberSchema | MemberInfo | { id?: string; _id?: string };
@@ -163,6 +164,10 @@ async function sendPushOnMessage(data: { roomId: string; senderId: string; conte
 }
 
 export async function POST(req: NextRequest) {
+  const auth = await requireAuth(req);
+  if (!auth) {
+    return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
+  }
   const {
     action,
     collectionName = MESSAGES_COLLECTION_NAME,

@@ -35,7 +35,9 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  const accessToken = await signJWT({ _id: userId, username, name, fp });
+  const sidCookie = req.cookies.get('sid')?.value || '';
+  const accessToken = await signJWT({ _id: userId, username, name, fp, sid: sidCookie || undefined });
+
   const res = NextResponse.json({ success: true });
   setAuthCookies(res, { accessToken });
 

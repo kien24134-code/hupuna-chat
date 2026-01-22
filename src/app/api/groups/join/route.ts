@@ -4,10 +4,15 @@ import { GroupConversation, GroupMemberSchema, GroupRole } from '@/types/Group';
 import { User, USERS_COLLECTION_NAME } from '@/types/User';
 import { Message, MESSAGES_COLLECTION_NAME } from '@/types/Message';
 import { ObjectId } from 'mongodb';
+import { requireAuth } from '@/lib/requireAuth';
 
 const GROUPS_COLLECTION = 'Groups';
 
 export async function POST(req: NextRequest) {
+  const auth = await requireAuth(req);
+  if (!auth) {
+    return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
+  }
   try {
     const { inviteCode, userId, userName: userNameClient } = await req.json();
 

@@ -9,7 +9,6 @@
     "start": "next start",
     "lint": "eslint",
     "socket": "ts-node server.js",
-    "prepare": "husky install",
     "format": "prettier --write .",
     "check-format": "prettier --check ."
   },

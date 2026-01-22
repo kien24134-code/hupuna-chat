@@ -13,7 +13,6 @@ interface UserDocument {
   username: string;
   name: string;
   password?: string;
-  // 🎯 FIX: Thay thế 'any' bằng 'unknown' để loại bỏ kiểu any và làm cho mã an toàn hơn
   [key: string]: unknown;
 }
 
@@ -59,7 +58,7 @@ export async function GET(req: NextRequest) {
     const token = req.cookies.get('session_token')?.value || null;
     if (token) {
       // 🎯 FIX: Gán kiểu rõ ràng cho payload của Access Token
-      const payload = await verifyJWT(token) as JWTAccessPayload;
+      const payload = (await verifyJWT(token)) as JWTAccessPayload;
 
       // Truy cập các thuộc tính đã được định kiểu, không còn implicit 'any'
       const pid = payload && typeof payload._id === 'string' ? (payload._id as string) : undefined;
@@ -72,7 +71,7 @@ export async function GET(req: NextRequest) {
     const rft = req.cookies.get('refresh_token')?.value || null;
     if (rft) {
       // 🎯 FIX: Gán kiểu rõ ràng cho payload của Refresh Token
-      const payload = await verifyJWT(rft) as JWTRefreshPayload;
+      const payload = (await verifyJWT(rft)) as JWTRefreshPayload;
 
       // Truy cập các thuộc tính đã được định kiểu
       const sub = payload && typeof payload.sub === 'string' ? (payload.sub as string) : undefined;
@@ -83,11 +82,11 @@ export async function GET(req: NextRequest) {
         // Các trường này đã có kiểu string | undefined, nên không cần kiểm tra kiểu nữa
         const username = typeof payload.username === 'string' ? payload.username : '';
         const name = typeof payload.name === 'string' ? payload.name : '';
-        refreshedAccess = await signJWT({ _id: sub, username, name, fp });
+        const sidCookie = req.cookies.get('sid')?.value || '';
+        refreshedAccess = await signJWT({ _id: sub, username, name, fp, sid: sidCookie || undefined });
       }
     }
   }
-
 
   const isValidObjectId = (id: string) => {
     if (!id) return false;
@@ -119,7 +118,7 @@ export async function GET(req: NextRequest) {
       typeof user._id === 'object' && 'toHexString' in (user._id as ObjectId)
         ? (user._id as ObjectId).toHexString()
         : String(user._id);
-    refreshedAccess = await signJWT({ _id: userIdStr, username, name, fp });
+    refreshedAccess = await signJWT({ _id: userIdStr, username, name, fp, sid: sid || undefined });
   }
   if (refreshedAccess) {
     res.cookies.set('session_token', refreshedAccess, {

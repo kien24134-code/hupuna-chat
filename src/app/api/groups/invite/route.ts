@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import {  updateByField } from '@/lib/mongoDBCRUD';
 import { GroupConversation } from '@/types/Group';
 import { randomBytes } from 'crypto';
+import { requireAuth } from '@/lib/requireAuth';
 
 const GROUPS_COLLECTION = 'Groups';
 
@@ -11,6 +12,10 @@ function generateInviteCode(): string {
 }
 
 export async function POST(req: NextRequest) {
+  const auth = await requireAuth(req);
+  if (!auth) {
+    return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
+  }
   try {
     const { action, groupId } = await req.json();
 

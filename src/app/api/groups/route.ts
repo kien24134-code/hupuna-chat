@@ -10,6 +10,7 @@ import {
   buildUpdateCategoriesFields,
   buildUpdateTagsFields,
 } from '@/lib/chatUpdateFields';
+import { requireAuth } from '@/lib/requireAuth';
 
 type MemberInput =
   | string
@@ -56,6 +57,10 @@ function createMemberIdFilter(memberId: string): Array<Record<string, unknown>> 
 }
 
 export async function POST(req: NextRequest) {
+  const auth = await requireAuth(req);
+  if (!auth) {
+    return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
+  }
   const body = (await req.json()) as GroupApiRequestBody;
   const { action, data, _id, conversationId, newMembers, targetUserId, roomId } = body;
   const currentUserId = _id;

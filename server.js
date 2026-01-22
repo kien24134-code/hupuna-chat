@@ -188,6 +188,7 @@ io.on('connection', (socket) => {
     }
   });
 
+
   socket.on('group_renamed', (data) => {
     const roomId = String(data.roomId);
     const groupName = String(data.groupName || '');

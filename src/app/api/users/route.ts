@@ -6,11 +6,13 @@ import { Message, MESSAGES_COLLECTION_NAME } from '@/types/Message';
 import { signJWT, signEphemeralJWT } from '@/lib/auth';
 import { createSession, fingerprintFromHeaders } from '@/lib/session';
 import { setAuthCookies, clearAuthCookies } from '@/lib/authCookies';
+import { revokeAllUserSessions } from '@/lib/session';
 import {
   buildToggleChatStatusFields,
   buildUpdateCategoriesFields,
   buildUpdateTagsFields,
 } from '@/lib/chatUpdateFields';
+import { requireAuth } from '@/lib/requireAuth';
 import bcrypt from 'bcryptjs';
 import nodemailer from 'nodemailer';
 
@@ -84,7 +86,6 @@ function createIdFilter(id: string | number): ObjectId | number {
     return Number(idStr);
   }
 
-  // Mặc định trả về string (trường hợp đặc biệt)
   return idStr as unknown as number;
 }
 
@@ -168,6 +169,19 @@ export async function POST(req: NextRequest) {
     currentUserId,
     roomId,
   } = body;
+
+  const publicActions = new Set([
+    'login',
+    'forgotPasswordSendCode',
+    'forgotPasswordVerifyCode',
+    'forgotPasswordReset',
+  ]);
+  if (!publicActions.has(action || '')) {
+    const auth = await requireAuth(req);
+    if (!auth) {
+      return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
+    }
+  }
 
   try {
     switch (action) {
@@ -636,10 +650,15 @@ export async function POST(req: NextRequest) {
           $unset: { resetCode: '', resetCodeExpiresAt: '' },
         });
 
-        return NextResponse.json({
+        await revokeAllUserSessions(String(user._id));
+
+        const res = NextResponse.json({
           success: true,
-          message: 'Đặt lại mật khẩu thành công',
+          message: 'Đặt lại mật khẩu thành công. Vui lòng đăng nhập lại',
         });
+        clearAuthCookies(res);
+        return res;
+
       }
 
       default:

@@ -16,8 +16,13 @@ export default function ForgotPasswordPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
 
   const submitRequest = async () => {
-    if (!username.trim() && !email.trim()) {
-      showToast({ type: 'warning', message: 'Vui lòng nhập tên đăng nhập hoặc email' });
+    if (!username.trim() || !email.trim()) {
+      showToast({ type: 'warning', message: 'Vui lòng nhập tên đăng nhập và email' });
+      return;
+    }
+    const emailTrimmed = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTrimmed)) {
+      showToast({ type: 'warning', message: 'Email không hợp lệ' });
       return;
     }
     setLoading(true);
@@ -27,7 +32,7 @@ export default function ForgotPasswordPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action: 'forgotPasswordSendCode',
-          data: { username: username.trim(), email: email.trim() },
+          data: { username: username.trim(), email: emailTrimmed },
         }),
       });
       const json = await res.json();
@@ -169,7 +174,7 @@ export default function ForgotPasswordPage() {
                 <div>
                   <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
                     <HiEnvelope className="w-5 h-5 text-blue-600" />
-                    Email (tuỳ chọn)
+                    Email đã đăng ký
                   </label>
                   <input
                     type="email"

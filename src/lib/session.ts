@@ -97,3 +97,13 @@ export function fingerprintFromHeaders(headers: Record<string, string>): string 
     .update((headers['user-agent'] || '') + '|' + (headers['accept-language'] || ''))
     .digest('hex');
 }
+
+export async function revokeAllUserSessions(userId: string): Promise<void> {
+  const { db } = await connectToDatabase();
+  await db
+    .collection<Session>('sessions')
+    .updateMany(
+      { userId: String(userId), isRevoked: false },
+      { $set: { isRevoked: true, revokedAt: new Date() } as any },
+    );
+}
